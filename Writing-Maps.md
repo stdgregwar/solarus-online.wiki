@@ -42,6 +42,9 @@ Since online maps inherit the **stateful** trait, they are blessed with a `state
 -- Applying simple rules presented in solarus-online wiki
 -- https://github.com/stdgregwar/solarus-online/wiki/Writing-Maps
 
+-- Simple map with two switch 'switch_1' and 'switch_2 and a door 'door'
+-- Pressing both switches at the same time open the door
+
 local map = ...
 local game = map:get_game()
 
