@@ -38,5 +38,73 @@ Since online maps inherit the **stateful** trait, they are blessed with a `state
 ### Example
 
 ```lua
---TODO example of two switches opening a door
+-- Sample online map script
+-- Applying simple rules presented in solarus-online wiki
+-- https://github.com/stdgregwar/solarus-online/wiki/Writing-Maps
+
+local map = ...
+local game = map:get_game()
+
+-- Map actual state just arrived from the server - init local map object from
+-- remote state :
+function map:on_restore_from_state(state)
+  map:switch_to_state(switch_1)
+  map:switch_to_state(switch_2)
+  -- open doors with prefix 'door' when state key
+  -- door_open is truthy
+  map:state_to_door('door_open','door')
+end
+
+-- Set state changes watches
+-- Watch the two state key we filled with switch states
+map:watch_state_vals(
+  'switch_1','switch_2',
+  function(sw1,sw2)
+    if sw1 and sw2 then
+      map.state.door_open = true
+    end
+end)
+
+------------------------------------------------------------
+-- DUPLICATES of metas/map.lua added methods
+-- Added here for reference
+------------------------------------------------------------
+
+-- Open or close door with prefix prefix
+-- given b truthyness
+function map_meta:open_close_doors(prefix,b)
+  if b then
+    self:open_doors(prefix)
+  else
+    self:close_doors(prefix)
+  end
+end
+
+-- Sync a shared state variable with a local switch
+-- switch => state[key]
+function map_meta:switch_to_state(sw,key)
+  local map = self
+  local key = key or sw:get_name()
+  function sw:on_activated()
+    map.state[key] = true
+  end
+  function sw:on_inactivated()
+    map.state[key] = nil
+  end
+end
+
+-- Sync a local door with a shared state variable
+-- state[key] => door
+function map_meta:state_to_door(key,door_prefix)
+  self:watch_state_val(
+    key,
+    function(val)
+      self:open_close_doors(door_prefix,val)
+    end
+  )
+end
+
+-----------------------------------------------------------
+-- END DUPLICATES
+-----------------------------------------------------------
 ```
